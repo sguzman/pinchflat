@@ -139,13 +139,23 @@ if config_env() == :prod do
       end
     end
 
+  listen_ip =
+    case System.get_env("LISTEN_ADDRESS") do
+      nil -> if(enable_ipv6, do: {0, 0, 0, 0, 0, 0, 0, 0}, else: {0, 0, 0, 0})
+      address ->
+        case :inet.parse_address(String.to_charlist(address)) do
+          {:ok, ip} -> ip
+          {:error, _} -> raise "LISTEN_ADDRESS must be a numeric IP address"
+        end
+    end
+
   config :pinchflat, PinchflatWeb.Endpoint,
     http: [
       # Enable IPv6 and bind on all interfaces.
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
       # See the documentation on https://hexdocs.pm/plug_cowboy/Plug.Cowboy.html
       # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: if(enable_ipv6, do: {0, 0, 0, 0, 0, 0, 0, 0}, else: {0, 0, 0, 0}),
+      ip: listen_ip,
       port: String.to_integer(System.get_env("PORT") || "4000")
     ],
     url: [path: base_route_path],
