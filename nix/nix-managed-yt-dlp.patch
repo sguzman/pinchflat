@@ -1,0 +1,36 @@
+diff --git a/lib/pinchflat/yt_dlp/update_worker.ex b/lib/pinchflat/yt_dlp/update_worker.ex
+--- a/lib/pinchflat/yt_dlp/update_worker.ex
++++ b/lib/pinchflat/yt_dlp/update_worker.ex
+@@ -28,9 +28,9 @@
+   """
+   @impl Oban.Worker
+   def perform(%Oban.Job{}) do
+-    Logger.info("Updating yt-dlp")
+-
+-    yt_dlp_runner().update()
++    Logger.info("Recording Nix-managed yt-dlp version")
++
++    # Updates are managed by the package owner.
+ 
+     {:ok, yt_dlp_version} = yt_dlp_runner().version()
+     Settings.set(yt_dlp_version: yt_dlp_version)
+diff --git a/lib/pinchflat/yt_dlp/command_runner.ex b/lib/pinchflat/yt_dlp/command_runner.ex
+--- a/lib/pinchflat/yt_dlp/command_runner.ex
++++ b/lib/pinchflat/yt_dlp/command_runner.ex
+@@ -102,15 +102,7 @@
+   """
+   @impl YtDlpCommandRunner
+   def update do
+-    command = backend_executable()
+-
+-    case CliUtils.wrap_cmd(command, ["--update"]) do
+-      {output, 0} ->
+-        {:ok, String.trim(output)}
+-
+-      {output, _} ->
+-        {:error, output}
+-    end
++    {:error, "yt-dlp updates are managed by Nix"}
+   end
+ 
+   defp generate_output_filepath(addl_opts) do
